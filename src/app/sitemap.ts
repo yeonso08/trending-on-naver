@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { listArticles } from '@/entities/article/api/get-articles'
 import { listArchiveDates } from '@/entities/trending/api/keyword-archive'
+import { ARCHIVE_ENABLED } from '@/shared/config/archive'
 import { SITE } from '@/shared/config/site'
 
 /** 날짜별 기록(DB)을 읽으므로 요청마다 만든다. 정적으로 두면 빌드 시점 목록에 굳는다. */
@@ -11,7 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE.url, changeFrequency: 'hourly', priority: 1 },
     { url: `${SITE.url}/analysis`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${SITE.url}/daily`, changeFrequency: 'daily', priority: 0.7 },
+    ...(ARCHIVE_ENABLED
+      ? [{ url: `${SITE.url}/daily`, changeFrequency: 'daily' as const, priority: 0.7 }]
+      : []),
     { url: `${SITE.url}/about`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE.url}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE.url}/terms`, changeFrequency: 'yearly', priority: 0.2 },
@@ -19,7 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 모두 실패 시 빈 배열을 준다. 사이트맵은 어떤 경우에도 나간다.
   // 검색어 상세(/keyword/*)는 noindex라 넣지 않는다. 이유는 그 페이지의 generateMetadata 참고.
-  const [archiveDates, articles] = await Promise.all([listArchiveDates(), listArticles()])
+  const [archiveDates, articles] = await Promise.all([
+    ARCHIVE_ENABLED ? listArchiveDates() : Promise.resolve([]),
+    listArticles(),
+  ])
 
   return [
     ...staticRoutes,
