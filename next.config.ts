@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots'
 
+import { ARCHIVE_ENABLED } from './src/shared/config/archive'
+
 /**
  * 요청마다 렌더하는 검색어·날짜 페이지를 Vercel CDN에만 이만큼 담아 둔다(2026-11-19).
  *
@@ -37,6 +39,13 @@ const nextConfig: NextConfig = {
         destination: 'https://keywi.kr/:path*',
         permanent: true,
       },
+      // 날짜별 기록을 끈 동안(shared/config/archive.ts) 빈 화면 대신 홈으로. 되살릴 수 있게 임시(307)로 둔다
+      ...(ARCHIVE_ENABLED
+        ? []
+        : [
+            { source: '/daily', destination: '/', permanent: false },
+            { source: '/daily/:date', destination: '/', permanent: false },
+          ]),
     ]
   },
   /**

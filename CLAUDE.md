@@ -149,6 +149,11 @@ CRON_SECRET=                # POST /api/collect 인증. Supabase Vault의 keywi_
 
 `POSTGRES_URL`이 없으면 이력 기록·조회만 조용히 빠지고(상세 페이지는 순위권 검색어만) 나머지는 동작합니다.
 
+⚠️ **2026-12-21에 이력 DB(Supabase)를 없앴습니다**(Vercel 요금 절감). Vercel의 `POSTGRES_URL`을 지웠고, 날짜별 기록은
+`src/shared/config/archive.ts`의 `ARCHIVE_ENABLED = false` 한 곳에서 끕니다 — `/daily*`는 홈으로 307, 메뉴·사이트맵에서 빠집니다.
+코드는 지우지 않았습니다. 되살리려면 DB를 만들고 `POSTGRES_URL`을 다시 넣은 뒤 스위치를 `true`로 바꿉니다.
+같은 날 Vercel 프로젝트의 **Fluid Compute를 켰습니다**(꺼져 있어 함수가 기다리는 시간까지 Function Duration으로 청구됐다).
+
 ⚠️ **`vercel env pull`을 그냥 실행하지 마세요.** Development 환경 값만 받아 `.env.local`을 덮어쓰는데, 네이버 키는 Production/Preview에만 등록돼 있어 로컬 키가 사라집니다.
 
 AdSense는 별도입니다. **없어도 사이트는 정상 동작하며 광고 관련 요소가 아예 렌더되지 않습니다.**
